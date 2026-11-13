@@ -80,7 +80,7 @@ function SuccessModal({ name, service, onClose }) {
 
           {[
             { icon: <CalendarCheck size={15} color="var(--green)" />, text: 'Expect a response by next business day' },
-            { icon: <MessageSquare size={15} color="var(--green)" />, text: 'Check your inbox for a confirmation copy' },
+            { icon: <MessageSquare size={15} color="var(--green)" />, text: 'Our team will reply to the email you provided' },
             { icon: <Mail          size={15} color="var(--green)" />, text: 'info@trionexiumtechnologies.com' },
           ].map((row, i) => (
             <div key={i} style={{
@@ -119,10 +119,33 @@ function ContactForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (status === 'sending' || status === 'sent') return
     setStatus('sending')
-    await new Promise(r => setTimeout(r, 1400))
-    setStatus('sent')
-    setShowSuccess(true)
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 20000)
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/info@trionexiumtechnologies.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          ...form,
+          _subject: 'New website quote enquiry - Trionexium Technologies',
+          _template: 'table',
+          _honey: new FormData(e.currentTarget).get('_honey'),
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok || (result.success !== true && result.success !== 'true')) {
+        throw new Error('Submission was not accepted')
+      }
+      setStatus('sent')
+      setShowSuccess(true)
+    } catch {
+      setStatus('error')
+    } finally {
+      window.clearTimeout(timeout)
+    }
   }
 
   const handleSuccessClose = () => {
@@ -136,6 +159,7 @@ function ContactForm() {
       {showSuccess && <SuccessModal name={form.name} service={form.service} onClose={handleSuccessClose} />}
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }} className="qm-form-row">
           <div>
             <label className="qm-label">Full Name *</label>
@@ -192,7 +216,7 @@ function ContactForm() {
 
         <button type="submit" className="btn btn-primary"
           style={{ justifyContent: 'center', padding: '15px', gap: 10, marginTop: 4 }}
-          disabled={status === 'sending'}>
+          disabled={status === 'sending' || status === 'sent'}>
           {status === 'sending' ? (
             <>
               <span style={{
@@ -206,6 +230,15 @@ function ContactForm() {
             <><Rocket size={16} /> Send Message &amp; Get Free Quote</>
           )}
         </button>
+
+        {status === 'error' && (
+          <p role="alert" style={{ color: '#ff8a8a', fontSize: '0.85rem', lineHeight: 1.6 }}>
+            We couldn't confirm your submission. Please try again or email{' '}
+            <a href="mailto:info@trionexiumtechnologies.com" style={{ color: 'inherit', textDecoration: 'underline' }}>
+              info@trionexiumtechnologies.com
+            </a> directly. Your form details have been kept here.
+          </p>
+        )}
 
         <p style={{ textAlign: 'center', color: 'var(--gray)', fontSize: '0.78rem', marginTop: 2 }}>
           We respond within 24 hours · 100% confidential

@@ -1,5 +1,23 @@
 # React + Vite
 
+## Quote form email delivery
+
+The quote form posts to FormSubmit's free AJAX endpoint and forwards enquiries to
+`info@trionexiumtechnologies.com`. No application backend, database, API key, or
+additional dependency is required. FormSubmit processes the submitted data.
+
+After deploying, submit a test enquiry from the website. Check the recipient's
+inbox (including spam) for FormSubmit's activation email and click its activation
+link. Then submit another enquiry and verify all six fields arrive and replying
+addresses the visitor. Delivery is not verified until this mailbox check is done.
+The first submission should not be relied on as a delivered enquiry.
+
+The UI shows success only after an accepted API response. Failures retain the
+entered details and offer retry or direct email. Visitor confirmation emails are
+not sent because FormSubmit does not support autoresponses for AJAX submissions.
+
+Provider documentation: https://formsubmit.co/documentation
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
