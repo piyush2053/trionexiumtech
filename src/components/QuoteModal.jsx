@@ -115,7 +115,13 @@ function ContactForm() {
   const [status, setStatus]     = useState('idle')
   const [showSuccess, setShowSuccess] = useState(false)
 
-  const handleChange = e => setForm(p => ({ ...p, [e.target.name]: e.target.value }))
+  const handleChange = e => {
+    const { name, value } = e.target
+    const nextValue = name === 'name'
+      ? value.replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase())
+      : value
+    setForm(p => ({ ...p, [name]: nextValue }))
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
